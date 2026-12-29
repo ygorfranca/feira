@@ -25,7 +25,7 @@ progress{appearance:none;border:none;display:block;width:95%;height:9px;border-r
 progress::-webkit-progress-bar{background:#bfdfce}
 progress::-webkit-progress-value{background:var(--g);border-radius:9px}
 progress::-moz-progress-bar{background:var(--g)}
-#add{margin:22px 0 26px;gap:14px}
+#add{margin:22px 0 4px;gap:14px}
 #add div,article,dialog{background:white;border:1px solid var(--line);box-shadow:0 2px 4px #19372706}
 #add div{border-radius:15px;flex:1;min-width:0;padding:7px 8px 7px 18px}
 #add div:focus-within{border-color:var(--g)}
@@ -38,7 +38,15 @@ progress::-moz-progress-bar{background:var(--g)}
 .green:hover{background:#076644}
 #paste{height:56px;border-radius:15px;font-size:16px;padding:0 26px}
 .bar,.top,footer{justify-content:space-between}
-.bar{margin-bottom:16px}
+.filters{position:sticky;top:0;z-index:1;background:#f7f9f8;padding:10px 0 14px}
+.search{display:flex;align-items:center;gap:9px;padding:0 4px 0 15px;height:46px;background:white;border:1px solid var(--line);border-radius:14px;color:#61766c;margin-bottom:12px}
+.search:focus-within{border-color:var(--g);box-shadow:0 0 0 2px #09845717}
+#query{flex:1;min-width:0;height:100%;outline:none;color:#192e28}
+#query::-webkit-search-cancel-button{display:none}
+#matches{font-size:13px;white-space:nowrap}
+#clear-query[hidden]{display:none}
+.row,.heading{scroll-margin-top:130px}
+aside,.update{z-index:2}
 #tabs{gap:4px}
 .bar button{font-size:14px;color:#596961;padding:10px 16px;border-radius:30px}
 #tabs [aria-pressed=true]{background:#d9f2e5;color:#036d47}
@@ -86,13 +94,13 @@ main{padding-top:18px}
 .hero>div{width:57%}
 h1{font-size:clamp(18px,5.6vw,28px);letter-spacing:-.9px}
 #counter{font-size:clamp(11px,3.1vw,14px);margin:12px 0 8px}
-#add{gap:8px;margin:15px 0 17px}
+#add{gap:8px;margin:15px 0 1px}
 #add div{padding:6px 6px 6px 10px}
 #add div button{padding:7px}
 #paste{font-size:14px;height:50px;padding:0 12px;gap:6px}
 #paste svg{width:18px}
 .bar button,#sort{padding:9px 2.45vw;font-size:13px}
-.bar{margin-bottom:12px}
+.filters{padding-bottom:10px}.search{margin-bottom:8px}
 .heading{padding:16px;font-size:17px}
 .row{margin:0 16px;min-height:56px}
 .item{gap:11px}

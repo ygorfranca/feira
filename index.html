@@ -4,7 +4,15 @@
 <main>
 <section class="hero"><div><h1>Lista de compras</h1><div id="counter"></div><progress value="0" max="1"></progress></div><img src="./basket.svg" alt=""></section>
 <form id="add"><div><input id="product" aria-label="Adicionar item" placeholder="Adicionar item..." autocomplete="off" required><button aria-label="Adicionar"><i data-lucide="plus"></i></button></div><button type="button" class="green" id="paste"><i data-lucide="clipboard-list"></i>Colar lista</button></form>
+<div class="filters">
+<div role="search" class="search">
+  <i data-lucide="search"></i>
+  <input id="query" type="search" placeholder="Buscar na lista..." aria-label="Buscar na lista" aria-controls="list" autocomplete="off">
+  <span id="matches" role="status"></span>
+  <button id="clear-query" aria-label="Limpar busca" hidden><i data-lucide="x"></i></button>
+</div>
 <div class="bar"><div id="tabs"><button>Todos</button><button>Pendentes</button><button>Comprados</button></div><button id="sort"><i data-lucide="arrow-down-up"></i><span>Categorias</span><i data-lucide="chevron-down"></i></button></div>
+</div>
 <div id="list"></div></main>
 <dialog><form id="modal"></form></dialog><aside hidden></aside>
 <script type="module" src="./main.js"></script></body></html>

@@ -1,9 +1,9 @@
 import '@fontsource-variable/dm-sans/index.css'
 import './style.css'
-import {createIcons, ShoppingBasket, Share2, Ellipsis, Plus, ClipboardList, ArrowDownUp, ChevronDown, Leaf, Croissant, Milk, Package, Beef, CupSoda, SprayCan, ShoppingBag, User, Check, X, Pencil, Trash2, Copy, ListRestart} from 'lucide'
+import {createIcons, ShoppingBasket, Share2, Ellipsis, Plus, ClipboardList, ArrowDownUp, ChevronDown, Leaf, Croissant, Milk, Package, Beef, CupSoda, SprayCan, ShoppingBag, User, Check, X, Search, Trash2, Copy, ListRestart} from 'lucide'
 import {categories,parse,food,key} from './parse'
 import sample from './sample.txt?raw'
-const icons=()=>createIcons({icons:{ShoppingBasket,Share2,Ellipsis,Plus,ClipboardList,ArrowDownUp,ChevronDown,Leaf,Croissant,Milk,Package,Beef,CupSoda,SprayCan,ShoppingBag,User,Check,X,Pencil,Trash2,Copy,ListRestart}})
+const icons=()=>createIcons({icons:{ShoppingBasket,Share2,Ellipsis,Plus,ClipboardList,ArrowDownUp,ChevronDown,Leaf,Croissant,Milk,Package,Beef,CupSoda,SprayCan,ShoppingBag,User,Check,X,Search,Trash2,Copy,ListRestart}})
 const $=s=>document.querySelector(s), dialog=$('dialog'), modal=$('#modal')
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const icon=s=>`<i data-lucide="${s}"></i>`
@@ -14,6 +14,20 @@ function toast(msg){
  clearTimeout(timer);$('aside').textContent=msg;$('aside').hidden=false
  timer=setTimeout(()=>$('aside').hidden=true,2600)
 }
+const query=$('#query')
+const searchClosed=new Set()
+function search(){
+ searchClosed.clear()
+ const top=$('#add').getBoundingClientRect().bottom
+ if(top<0) window.scrollBy(0,top)
+ renderList()
+}
+query.oninput=search
+$('#clear-query').onclick=()=>{
+ query.value=''
+ search()
+ query.focus()
+}
 function render(){
  localStorage.setItem('feira',JSON.stringify(items))
  const count=items.filter(x=>x.done).length
@@ -21,23 +35,30 @@ function render(){
  $('progress').max=items.length||1;$('progress').value=count
  Array.from($('#tabs').children).forEach((b,i)=>{b.setAttribute('aria-pressed',tab===i);b.onclick=()=>{tab=i;render()}})
  $('#sort span').textContent=modes[order];$('#sort').ariaLabel='Organizar por '+modes[order]
- const visible=items.filter(x=>!tab||x.done===(tab===2))
+ renderList()
+}
+function renderList(){
+ const term=key(query.value)
+ const collapsed=term?searchClosed:closed
+ const visible=items.filter(x=>(!tab||x.done===(tab===2)) && (!term||key(x.name).includes(term)))
+ $('#clear-query').hidden=!query.value
+ $('#matches').textContent=term?visible.length+(visible.length===1?' item':' itens'):''
  const groups=order?[['Itens','shopping-basket']]:[...categories,...Array.from(new Set(items.map(x=>x.section).filter(Boolean)),s=>[s,'user'])]
  if(order===2)visible.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))
  $('#list').innerHTML=groups.map(([title,symbol],g)=>{
  const rows=visible.filter(x=>order||(symbol==='user'?x.section===title:!x.section&&x.cat===title))
  if(!rows.length)return ''
  const caption=rows[0].caption
- return `<article><button class="heading" data-group="${g}" aria-expanded="${!closed.has(title)}">${icon(symbol)}${esc(title)} <small>${rows.length}</small>${icon('chevron-down')}</button>
- ${closed.has(title)?'':(!order&&caption?'<p>'+esc(caption)+'</p>':'')+rows.map(x=>{
+ return `<article><button class="heading" data-group="${g}" aria-expanded="${!collapsed.has(title)}">${icon(symbol)}${esc(title)} <small>${rows.length}</small>${icon('chevron-down')}</button>
+ ${collapsed.has(title)?'':(!order&&caption?'<p>'+esc(caption)+'</p>':'')+rows.map(x=>{
  const note=[order&&x.section,order&&x.caption,x.note].filter(Boolean).join(' · ')
  return `<div class="row" data-id="${items.indexOf(x)}"><button class="item" aria-pressed="${x.done}"><span class="circle">${x.done?icon('check'):''}</span><span class="emoji" aria-hidden="true">${food(x.name)[1]}</span><span>${esc(x.name)}${note?'<em>'+esc(note)+'</em>':''}</span></button><button aria-label="Editar ${esc(x.name)}">${icon('ellipsis')}</button></div>`
  }).join('')}</article>`
- }).join('')||`<p class="empty">${!items.length?'Adicione um item ou cole sua lista.':tab===1?'Tudo comprado!':'Nenhum item comprado ainda.'}</p>`
+ }).join('')||`<p class="empty">${term?'Nenhum item encontrado neste filtro.':!items.length?'Adicione um item ou cole sua lista.':tab===1?'Tudo comprado!':'Nenhum item comprado ainda.'}</p>`
  icons()
  $('#list').onclick=e=>{
  const group=e.target.closest('[data-group]')
- if(group){const k=groups[group.dataset.group][0];closed.has(k)?closed.delete(k):closed.add(k);render();return}
+ if(group){const k=groups[group.dataset.group][0];collapsed.has(k)?collapsed.delete(k):collapsed.add(k);render();return}
  const row=e.target.closest('.row')
  if(!row)return
  const x=items[row.dataset.id]
@@ -64,7 +85,7 @@ function add(arr,replace=false){
  const next=replace?[]:[...items]
  const start=next.length
  for(const x of arr)if(!next.some(y=>key(y.name)===key(x.name)&&key(y.section)===key(x.section)&&key(y.note)===key(x.note)))next.push(x)
- tab=0;closed.clear();save(next)
+ query.value='';tab=0;closed.clear();save(next)
  const n=next.length-start
  toast(replace?'Lista atualizada':n===0?'Já está na lista':n===1?'Item adicionado':n+' itens adicionados')
 }
@@ -92,7 +113,7 @@ $('#paste').onclick=()=>paste()
 $('#product').onpaste=e=>{const s=e.clipboardData.getData('text');if(s.trim().includes('\n')){e.preventDefault();paste(s)}}
 $('#sort').onclick=()=>{
  popup('Organizar por',modes.map((s,i)=>`<button type="button" class="option">${s}${order===i?icon('check'):''}</button>`).join(''))
- document.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{order=i;closed.clear();dialog.close();render()})
+ document.querySelectorAll('.option').forEach((b,i)=>b.onclick=()=>{order=i;closed.clear();searchClosed.clear();dialog.close();render()})
 }
 $('#more').onclick=()=>{
  popup('Opções da lista',`<button id="reset">${icon('list-restart')}Desmarcar todos</button><button id="clear">${icon('trash-2')}Remover comprados</button><button class="red" id="all">${icon('trash-2')}Limpar lista</button>`)
